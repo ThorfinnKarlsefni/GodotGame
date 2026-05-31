@@ -4,5 +4,17 @@
 
 [node name="Main" type="Node2D" unique_id=1328826163]
 
+[node name="ArenaBackground" type="Polygon2D" parent="." unique_id=355614900]
+color = Color(0.117647, 0.137255, 0.109804, 1)
+polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 720, 0, 720)
+
+[node name="ArenaBorder" type="Line2D" parent="." unique_id=1941874498]
+points = PackedVector2Array(0, 0, 1280, 0, 1280, 720, 0, 720, 0, 0)
+default_color = Color(0.443137, 0.603922, 0.368627, 1)
+joint_mode = 2
+
 [node name="Player" parent="." unique_id=1311480962 instance=ExtResource("1_ubn5w")]
-position = Vector2(320, 180)
+position = Vector2(640, 360)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1431094598]
+position = Vector2(640, 360)
