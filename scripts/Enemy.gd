@@ -8,6 +8,8 @@ signal defeated(enemy: Node)
 @export var max_health: int = 3
 @export var experience_reward: int = 1
 
+const ELITE_MODULATE := Color(0.95, 0.55, 0.12, 1.0)
+
 var target: Node2D
 var current_health: int
 var is_defeated: bool = false
@@ -51,6 +53,21 @@ func take_damage(amount: int) -> void:
 	current_health = max(current_health - amount, 0)
 	if current_health <= 0:
 		defeat()
+
+func apply_difficulty(speed_multiplier: float, health_bonus: int, is_elite: bool) -> void:
+	speed *= speed_multiplier
+	max_health += health_bonus
+
+	if is_elite:
+		speed *= 1.15
+		max_health += 4
+		contact_damage = 2
+		experience_reward = 3
+		scale = Vector2.ONE * 1.25
+
+		var sprite := get_node_or_null("Sprite2D") as Sprite2D
+		if sprite != null:
+			sprite.modulate = ELITE_MODULATE
 
 func defeat() -> void:
 	if is_defeated:

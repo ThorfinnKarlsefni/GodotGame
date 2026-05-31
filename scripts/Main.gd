@@ -44,6 +44,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	survival_time += delta
+	enemy_spawner.set_elapsed_time(survival_time)
 	hud.update_time(survival_time)
 
 func _on_enemy_spawned(enemy: Node) -> void:
