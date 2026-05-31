@@ -28,6 +28,14 @@ func take_damage(amount: int) -> bool:
 	_start_damage_cooldown()
 	return true
 
+func increase_max_health(amount: int) -> void:
+	if amount <= 0:
+		return
+
+	max_health += amount
+	current_health = min(current_health + amount, max_health)
+	health_changed.emit(current_health, max_health)
+
 func _start_damage_cooldown() -> void:
 	_can_take_damage = false
 	await get_tree().create_timer(damage_cooldown).timeout

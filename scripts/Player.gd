@@ -7,6 +7,7 @@ signal leveled_up(level: int)
 @export var arena_bounds: Rect2 = Rect2(18, 18, 1244, 684)
 @export var bullet_scene: PackedScene
 @export var shoot_interval: float = 1.0
+@export var bullet_damage: int = 1
 @export var base_experience_to_level: int = 5
 @export var experience_growth_per_level: int = 3
 
@@ -29,6 +30,17 @@ func _ready() -> void:
 	_shoot_timer.timeout.connect(_shoot_at_nearest_enemy)
 	add_child(_shoot_timer)
 	experience_changed.emit(level, experience, get_experience_to_next_level())
+
+func increase_speed(amount: float) -> void:
+	speed += amount
+
+func increase_bullet_damage(amount: int) -> void:
+	bullet_damage += amount
+
+func reduce_shoot_interval(amount: float) -> void:
+	shoot_interval = max(0.15, shoot_interval - amount)
+	if _shoot_timer != null:
+		_shoot_timer.wait_time = shoot_interval
 
 func add_experience(amount: int) -> void:
 	if amount <= 0:
@@ -61,6 +73,8 @@ func _shoot_at_nearest_enemy() -> void:
 		bullet.call("setup", global_position, direction)
 	else:
 		bullet.global_position = global_position
+
+	bullet.set("damage", bullet_damage)
 
 func _get_nearest_enemy() -> Node2D:
 	var nearest_enemy: Node2D = null
