@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://byh2rkq1kwj81" path="res://scripts/Player.gd" id="1_qtm7d"]
 [ext_resource type="Texture2D" uid="uid://2pj7ruforaf0" path="res://assets/player.svg" id="2_v6fml"]
+[ext_resource type="Script" path="res://scripts/PlayerHealth.gd" id="3_jq3fp"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_6dgbx"]
 radius = 18.0
@@ -14,3 +15,6 @@ texture = ExtResource("2_v6fml")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=925545462]
 shape = SubResource("CircleShape2D_6dgbx")
+
+[node name="PlayerHealth" type="Node" parent="."]
+script = ExtResource("3_jq3fp")

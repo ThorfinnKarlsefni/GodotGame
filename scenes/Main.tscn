@@ -1,9 +1,13 @@
-[gd_scene format=3 uid="uid://d84lx2tsm0yo"]
+[gd_scene load_steps=5 format=3 uid="uid://d84lx2tsm0yo"]
 
 [ext_resource type="PackedScene" uid="uid://cp3n1yj7ags7s" path="res://scenes/Player.tscn" id="1_ubn5w"]
 [ext_resource type="PackedScene" path="res://scenes/Enemy.tscn" id="2_dwwxp"]
+[ext_resource type="Script" path="res://scripts/EnemySpawner.gd" id="3_mku1p"]
+[ext_resource type="Script" path="res://scripts/Main.gd" id="4_main"]
+[ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="5_hud"]
 
 [node name="Main" type="Node2D" unique_id=1328826163]
+script = ExtResource("4_main")
 
 [node name="ArenaBackground" type="Polygon2D" parent="." unique_id=355614900]
 color = Color(0.117647, 0.137255, 0.109804, 1)
@@ -17,8 +21,13 @@ joint_mode = 2
 [node name="Player" parent="." unique_id=1311480962 instance=ExtResource("1_ubn5w")]
 position = Vector2(640, 360)
 
-[node name="Enemy" parent="." instance=ExtResource("2_dwwxp")]
-position = Vector2(260, 180)
+[node name="EnemySpawner" type="Node2D" parent="."]
+script = ExtResource("3_mku1p")
+enemy_scene = ExtResource("2_dwwxp")
+
+[node name="SpawnTimer" type="Timer" parent="EnemySpawner"]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1431094598]
 position = Vector2(640, 360)
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
