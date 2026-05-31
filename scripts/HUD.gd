@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 signal upgrade_selected(upgrade_id: String)
+signal continue_pressed
+signal restart_pressed
 
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var level_label: Label = %LevelLabel
@@ -8,6 +10,14 @@ signal upgrade_selected(upgrade_id: String)
 @onready var time_label: Label = %TimeLabel
 @onready var kills_label: Label = %KillsLabel
 @onready var upgrade_overlay: Control = %UpgradeOverlay
+@onready var pause_menu: Control = %PauseMenu
+@onready var continue_button: Button = %ContinueButton
+@onready var pause_restart_button: Button = %PauseRestartButton
+@onready var game_over_panel: Control = %GameOverPanel
+@onready var final_time_label: Label = %FinalTimeLabel
+@onready var final_kills_label: Label = %FinalKillsLabel
+@onready var final_level_label: Label = %FinalLevelLabel
+@onready var game_over_restart_button: Button = %GameOverRestartButton
 @onready var upgrade_buttons: Array[Button] = [
 	%UpgradeButton1,
 	%UpgradeButton2,
@@ -21,6 +31,12 @@ func _ready() -> void:
 	update_time(0.0)
 	update_kills(0)
 	upgrade_overlay.hide()
+	pause_menu.hide()
+	game_over_panel.hide()
+
+	continue_button.pressed.connect(_on_continue_button_pressed)
+	pause_restart_button.pressed.connect(_on_restart_button_pressed)
+	game_over_restart_button.pressed.connect(_on_restart_button_pressed)
 
 	for button in upgrade_buttons:
 		button.pressed.connect(_on_upgrade_button_pressed.bind(button))
@@ -35,13 +51,33 @@ func update_experience(level: int, current_experience: int, experience_to_next_l
 	experience_bar.value = current_experience
 
 func update_time(seconds: float) -> void:
-	var total_seconds := floori(seconds)
-	var minutes := total_seconds / 60
-	var remaining_seconds := total_seconds % 60
-	time_label.text = "Time: %02d:%02d" % [minutes, remaining_seconds]
+	time_label.text = "Time: %s" % _format_time(seconds)
 
 func update_kills(kills: int) -> void:
 	kills_label.text = "Kills: %d" % kills
+
+func show_pause_menu() -> void:
+	pause_menu.show()
+	continue_button.grab_focus()
+
+func hide_pause_menu() -> void:
+	pause_menu.hide()
+
+func show_game_over(seconds: float, kills: int, level: int) -> void:
+	final_time_label.text = "Time: %s" % _format_time(seconds)
+	final_kills_label.text = "Kills: %d" % kills
+	final_level_label.text = "Level: %d" % level
+	game_over_panel.show()
+	game_over_restart_button.grab_focus()
+
+func hide_game_over() -> void:
+	game_over_panel.hide()
+
+func _format_time(seconds: float) -> String:
+	var total_seconds := floori(seconds)
+	var minutes := total_seconds / 60
+	var remaining_seconds := total_seconds % 60
+	return "%02d:%02d" % [minutes, remaining_seconds]
 
 func show_upgrade_choices(upgrades: Array[Dictionary]) -> void:
 	for index in upgrade_buttons.size():
@@ -71,3 +107,9 @@ func _on_upgrade_button_pressed(button: Button) -> void:
 
 	hide_upgrade_choices()
 	upgrade_selected.emit(upgrade_id)
+
+func _on_continue_button_pressed() -> void:
+	continue_pressed.emit()
+
+func _on_restart_button_pressed() -> void:
+	restart_pressed.emit()
