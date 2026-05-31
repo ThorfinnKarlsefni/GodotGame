@@ -38,7 +38,10 @@ func _deal_contact_damage() -> void:
 			player_health.take_damage(contact_damage)
 			break
 
+func defeat() -> void:
+	defeated.emit(self)
+	queue_free()
+
 func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		defeated.emit(self)
-		queue_free()
+		defeat()
