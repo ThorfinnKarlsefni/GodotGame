@@ -5,10 +5,15 @@ signal defeated(enemy: Node)
 @export var speed: float = 180.0
 @export var target_path: NodePath
 @export var contact_damage: int = 1
+@export var max_health: int = 3
 
 var target: Node2D
+var current_health: int
+var is_defeated: bool = false
 	
 func _ready() -> void:
+	current_health = max_health
+
 	if target_path != NodePath():
 		target = get_node_or_null(target_path) as Node2D
 
@@ -38,10 +43,22 @@ func _deal_contact_damage() -> void:
 			player_health.take_damage(contact_damage)
 			break
 
+func take_damage(amount: int) -> void:
+	if is_defeated:
+		return
+
+	current_health = max(current_health - amount, 0)
+	if current_health <= 0:
+		defeat()
+
 func defeat() -> void:
+	if is_defeated:
+		return
+
+	is_defeated = true
 	defeated.emit(self)
 	queue_free()
 
 func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		defeat()
+		take_damage(1)
