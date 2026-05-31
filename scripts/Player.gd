@@ -1,9 +1,17 @@
 extends CharacterBody2D
 
+signal experience_changed(level: int, current_experience: int, experience_to_next_level: int)
+signal leveled_up(level: int)
+
 @export var speed: float = 500.0
 @export var arena_bounds: Rect2 = Rect2(18, 18, 1244, 684)
 @export var bullet_scene: PackedScene
 @export var shoot_interval: float = 1.0
+@export var base_experience_to_level: int = 5
+@export var experience_growth_per_level: int = 3
+
+var level: int = 1
+var experience: int = 0
 
 var _shoot_timer: Timer
 
@@ -20,6 +28,22 @@ func _ready() -> void:
 	_shoot_timer.autostart = true
 	_shoot_timer.timeout.connect(_shoot_at_nearest_enemy)
 	add_child(_shoot_timer)
+	experience_changed.emit(level, experience, get_experience_to_next_level())
+
+func add_experience(amount: int) -> void:
+	if amount <= 0:
+		return
+
+	experience += amount
+	while experience >= get_experience_to_next_level():
+		experience -= get_experience_to_next_level()
+		level += 1
+		leveled_up.emit(level)
+
+	experience_changed.emit(level, experience, get_experience_to_next_level())
+
+func get_experience_to_next_level() -> int:
+	return max(1, base_experience_to_level + ((level - 1) * experience_growth_per_level))
 
 func _shoot_at_nearest_enemy() -> void:
 	if bullet_scene == null:

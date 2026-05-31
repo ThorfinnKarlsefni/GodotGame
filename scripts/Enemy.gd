@@ -6,6 +6,7 @@ signal defeated(enemy: Node)
 @export var target_path: NodePath
 @export var contact_damage: int = 1
 @export var max_health: int = 3
+@export var experience_reward: int = 1
 
 var target: Node2D
 var current_health: int
