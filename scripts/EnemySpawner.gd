@@ -11,16 +11,31 @@ signal enemy_spawned(enemy: Node)
 @onready var spawn_timer: Timer = $SpawnTimer
 
 var elapsed_time: float = 0.0
+var is_spawning: bool = false
 
 func _ready() -> void:
 	randomize()
 	spawn_timer.wait_time = starting_spawn_interval
 	spawn_timer.timeout.connect(_spawn_enemy)
+	spawn_timer.stop()
+
+func start_spawning() -> void:
+	if is_spawning:
+		return
+
+	is_spawning = true
 	spawn_timer.start()
 	_spawn_enemy.call_deferred()
 
+func stop_spawning() -> void:
+	is_spawning = false
+	spawn_timer.stop()
+
 func set_elapsed_time(seconds: float) -> void:
 	elapsed_time = max(seconds, 0.0)
+	if not is_spawning:
+		return
+
 	var new_interval := _get_spawn_interval()
 	spawn_timer.wait_time = new_interval
 
@@ -28,10 +43,11 @@ func set_elapsed_time(seconds: float) -> void:
 		spawn_timer.start()
 
 func _spawn_enemy() -> void:
-	if enemy_scene == null:
+	if enemy_scene == null or not is_spawning:
 		return
 
 	var enemy := enemy_scene.instantiate() as Node2D
+	enemy.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_configure_enemy(enemy)
 	enemy.global_position = _get_random_spawn_position()
 	get_parent().add_child(enemy)

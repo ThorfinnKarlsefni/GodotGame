@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal upgrade_selected(upgrade_id: String)
+signal start_pressed
 signal continue_pressed
 signal restart_pressed
 
@@ -9,6 +10,8 @@ signal restart_pressed
 @onready var experience_bar: ProgressBar = %ExperienceBar
 @onready var time_label: Label = %TimeLabel
 @onready var kills_label: Label = %KillsLabel
+@onready var start_screen: Control = %StartScreen
+@onready var start_button: Button = %StartButton
 @onready var upgrade_overlay: Control = %UpgradeOverlay
 @onready var pause_menu: Control = %PauseMenu
 @onready var continue_button: Button = %ContinueButton
@@ -30,10 +33,12 @@ func _ready() -> void:
 	update_experience(1, 0, 5)
 	update_time(0.0)
 	update_kills(0)
+	start_screen.hide()
 	upgrade_overlay.hide()
 	pause_menu.hide()
 	game_over_panel.hide()
 
+	start_button.pressed.connect(_on_start_button_pressed)
 	continue_button.pressed.connect(_on_continue_button_pressed)
 	pause_restart_button.pressed.connect(_on_restart_button_pressed)
 	game_over_restart_button.pressed.connect(_on_restart_button_pressed)
@@ -55,6 +60,13 @@ func update_time(seconds: float) -> void:
 
 func update_kills(kills: int) -> void:
 	kills_label.text = "Kills: %d" % kills
+
+func show_start_screen() -> void:
+	start_screen.show()
+	start_button.grab_focus()
+
+func hide_start_screen() -> void:
+	start_screen.hide()
 
 func show_pause_menu() -> void:
 	pause_menu.show()
@@ -107,6 +119,9 @@ func _on_upgrade_button_pressed(button: Button) -> void:
 
 	hide_upgrade_choices()
 	upgrade_selected.emit(upgrade_id)
+
+func _on_start_button_pressed() -> void:
+	start_pressed.emit()
 
 func _on_continue_button_pressed() -> void:
 	continue_pressed.emit()

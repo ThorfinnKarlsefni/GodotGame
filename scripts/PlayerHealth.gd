@@ -1,6 +1,7 @@
 extends Node
 
 signal health_changed(current_health: int, max_health: int)
+signal damaged
 signal died
 
 @export var max_health: int = 5
@@ -20,6 +21,8 @@ func take_damage(amount: int) -> bool:
 
 	current_health = max(current_health - amount, 0)
 	health_changed.emit(current_health, max_health)
+	damaged.emit()
+	_flash_hurt()
 
 	if current_health == 0:
 		_die()
@@ -45,3 +48,16 @@ func _die() -> void:
 	is_dead = true
 	died.emit()
 	get_parent().queue_free()
+
+func _flash_hurt() -> void:
+	var owner := get_parent()
+	var sprite := owner.get_node_or_null("Sprite2D") as Sprite2D
+	if sprite == null:
+		return
+
+	var base_modulate := sprite.modulate
+	var tween := create_tween()
+	tween.tween_property(sprite, "modulate", Color(1.0, 0.2, 0.2, 0.42), 0.08)
+	tween.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0, 0.35), 0.08)
+	tween.tween_property(sprite, "modulate", Color(1.0, 0.2, 0.2, 0.5), 0.08)
+	tween.tween_property(sprite, "modulate", base_modulate, 0.12)

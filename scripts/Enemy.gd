@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 signal defeated(enemy: Node)
+signal damaged(position: Vector2)
 
 @export var speed: float = 180.0
 @export var target_path: NodePath
@@ -51,6 +52,9 @@ func take_damage(amount: int) -> void:
 		return
 
 	current_health = max(current_health - amount, 0)
+	damaged.emit(global_position)
+	_flash_hit()
+
 	if current_health <= 0:
 		defeat()
 
@@ -76,6 +80,16 @@ func defeat() -> void:
 	is_defeated = true
 	defeated.emit(self)
 	queue_free()
+
+func _flash_hit() -> void:
+	var sprite := get_node_or_null("Sprite2D") as Sprite2D
+	if sprite == null:
+		return
+
+	var base_modulate := sprite.modulate
+	var tween := create_tween()
+	tween.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.04)
+	tween.tween_property(sprite, "modulate", base_modulate, 0.09)
 
 func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

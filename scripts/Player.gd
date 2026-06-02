@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 signal experience_changed(level: int, current_experience: int, experience_to_next_level: int)
 signal leveled_up(level: int)
+signal shot
 
 @export var speed: float = 500.0
 @export var arena_bounds: Rect2 = Rect2(18, 18, 1244, 684)
@@ -66,6 +67,7 @@ func _shoot_at_nearest_enemy() -> void:
 		return
 
 	var bullet := bullet_scene.instantiate() as Node2D
+	bullet.process_mode = Node.PROCESS_MODE_PAUSABLE
 	get_parent().add_child(bullet)
 
 	var direction := global_position.direction_to(enemy.global_position)
@@ -75,6 +77,7 @@ func _shoot_at_nearest_enemy() -> void:
 		bullet.global_position = global_position
 
 	bullet.set("damage", bullet_damage)
+	shot.emit()
 
 func _get_nearest_enemy() -> Node2D:
 	var nearest_enemy: Node2D = null
